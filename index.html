@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رحلة العودة للأصل | Return to Origin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+    <!-- Updates: 
+         - Fixed SyntaxError caused by double quotes inside onclick attributes in the Power View.
+         - Replaced problematic quotes with safe Arabic quotes « ».
+    -->
+
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .btn-press:active {
+            transform: scale(0.95);
+        }
+
+        /* Modal Animation */
+        .modal-enter {
+            animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalPop {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Hand Animation for Bible Section */
+        .finger-btn:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Custom Scrollbar for inner content */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #c7c7c7;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 min-h-screen flex flex-col">
+
+    <!-- Navigation Bar -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="navigateTo('home')">
+                <div
+                    class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-bold shadow-md">
+                    R</div>
+                <h1 class="text-xl font-bold text-indigo-900">العودة للأصل</h1>
+            </div>
+            <div class="hidden md:flex gap-6 text-sm font-medium text-slate-600">
+                <button onclick="navigateTo('diagnostics')" class="hover:text-indigo-600 transition">التشخيص</button>
+                <button onclick="navigateTo('story')" class="hover:text-indigo-600 transition">القصة</button>
+                <button onclick="navigateTo('settings')" class="hover:text-indigo-600 transition">الإعدادات</button>
+                <button onclick="navigateTo('power')" class="hover:text-indigo-600 transition">الشاحن</button>
+            </div>
+            <button onclick="toggleMobileMenu()" class="md:hidden text-2xl text-indigo-900">☰</button>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-slate-50 border-t shadow-lg absolute w-full z-40">
+            <div class="flex flex-col p-4 gap-3 bg-white">
+                <button onclick="navigateTo('home')" class="text-right py-2 border-b">الرئيسية</button>
+                <button onclick="navigateTo('diagnostics')" class="text-right py-2 border-b">التشخيص (Glitch)</button>
+                <button onclick="navigateTo('story')" class="text-right py-2 border-b">إيه القصة؟</button>
+                <button onclick="navigateTo('settings')" class="text-right py-2 border-b">الإعدادات (القطر)</button>
+                <button onclick="navigateTo('power')" class="text-right py-2 border-b">الشاحن (Power)</button>
+                <button onclick="navigateTo('surrender')" class="text-right py-2 border-b">القيادة (Auto-Pilot)</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main id="app-content" class="container mx-auto px-4 py-6 flex-grow">
+        <!-- Views will be injected here by JS -->
+    </main>
+
+    <!-- CUSTOM MODAL COMPONENT -->
+    <div id="custom-modal"
+        class="fixed inset-0 bg-slate-900/60 z-[100] hidden flex items-center justify-center p-4 backdrop-blur-sm transition-opacity"
+        onclick="closeModalOutside(event)">
+        <div
+            class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 text-center transform transition-all modal-enter border-4 border-white relative overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="absolute top-0 left-0 w-full h-2 bg-indigo-500"></div>
+            <div id="modal-icon"
+                class="text-5xl mb-4 bg-indigo-50 w-20 h-20 mx-auto rounded-full flex items-center justify-center shadow-inner mt-4 shrink-0">
+                ✨</div>
+            <h3 id="modal-title" class="text-2xl font-bold text-indigo-900 mb-3 shrink-0">عنوان</h3>
+
+            <!-- Scrollable Content Area -->
+            <div class="overflow-y-auto px-2 custom-scrollbar flex-grow text-right" style="direction: rtl;">
+                <p id="modal-message" class="text-slate-600 leading-relaxed whitespace-pre-line text-lg">الرسالة هنا</p>
+            </div>
+
+            <div class="mt-6 pt-4 border-t shrink-0">
+                <button onclick="closeModal()"
+                    class="bg-indigo-600 text-white px-8 py-3 rounded-xl hover:bg-indigo-700 transition w-full font-bold shadow-lg btn-press">
+                    تمام 👍
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 text-slate-300 py-8 mt-auto">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-sm font-medium">رحلة العودة للأصل © 2025</p>
+            <p class="text-xs mt-2 text-slate-500">WHY NOT</p>
+        </div>
+    </footer>
+
+    <!-- Templates -->
+
+    <!-- 1. HOME VIEW -->
+    <template id="view-home">
+        <div class="fade-in max-w-5xl mx-auto text-center space-y-10">
+            <div
+                class="bg-gradient-to-br from-indigo-900 to-indigo-700 text-white p-10 rounded-3xl shadow-2xl relative overflow-hidden">
+                <div
+                    class="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl">
+                </div>
+                <h2 class="text-3xl md:text-5xl font-bold mb-6 relative z-10">العودة إلى التصميم الأصلي</h2>
+                <p class="text-lg md:text-xl opacity-90 leading-relaxed max-w-3xl mx-auto relative z-10 font-light">
+                    هل حياتك ماشية بـ "البركة" ولا بـ "خطة"؟<br>
+                    الشباب مش محتاجين "تدين شكلي"، محتاجين يفهموا "السيستم" بتاع الكون وإزاي يتصلوا بالمصمم.<br>
+                    ده مش مجرد تطبيق، ده رحلة لاستكشاف الـ <span class="font-bold text-yellow-400">Original
+                        Design</span> لحياتك.
+                </p>
+                <button onclick="navigateTo('diagnostics')"
+                    class="mt-10 bg-white text-indigo-900 px-10 py-4 rounded-full font-bold shadow-xl hover:bg-indigo-50 transition transform hover:scale-105 btn-press relative z-10">
+                    ابدأ الفحص الشامل 🔍
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Dashboard Cards -->
+                <div onclick="navigateTo('diagnostics')"
+                    class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 cursor-pointer hover:shadow-lg hover:border-indigo-200 transition group text-right">
+                    <div class="flex items-center gap-4 mb-3">
+                        <div
+                            class="w-12 h-12 bg-orange-100 text-orange-600 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition">
+                            🔍</div>
+                        <div>
+                            <h3 class="font-bold text-lg text-slate-800">1. التشخيص</h3>
+                            <p class="text-xs text-slate-500">تحليل الأعطال (Glitches)</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-600 leading-relaxed">ليه بنحس بفراغ؟ وايه هي "الحلول المزيفة" اللي
+                        بنضحك بيها على نفسنا؟</p>
+                </div>
+
+                <div onclick="navigateTo('story')"
+                    class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 cursor-pointer hover:shadow-lg hover:border-indigo-200 transition group text-right">
+                    <div class="flex items-center gap-4 mb-3">
+                        <div
+                            class="w-12 h-12 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition">
+                            📖</div>
+                        <div>
+                            <h3 class="font-bold text-lg text-slate-800">2. القصة الكبيرة</h3>
+                            <p class="text-xs text-slate-500">الأصل والبديل</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-600 leading-relaxed">الخطة الأصلية لله vs الفيروس اللي ضرب السيستم.
+                        ومين يقدر يصلحه؟</p>
+                </div>
+
+                <div onclick="navigateTo('update')"
+                    class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 cursor-pointer hover:shadow-lg hover:border-indigo-200 transition group text-right">
+                    <div class="flex items-center gap-4 mb-3">
+                        <div
+                            class="w-12 h-12 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition">
+                            🔄</div>
+                        <div>
+                            <h3 class="font-bold text-lg text-slate-800">3. تحديث النظام</h3>
+                            <p class="text-xs text-slate-500">Format كامل</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-600 leading-relaxed">ليه "الترقيع" مبينفعش؟ وازاي ننزل "نسخة جديدة"
+                        (New Creation)؟</p>
+                </div>
+
+                <div onclick="navigateTo('settings')"
+                    class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 cursor-pointer hover:shadow-lg hover:border-indigo-200 transition group text-right">
+                    <div class="flex items-center gap-4 mb-3">
+                        <div
+                            class="w-12 h-12 bg-green-100 text-green-600 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition">
+                            ⚙️</div>
+                        <div>
+                            <h3 class="font-bold text-lg text-slate-800">4. الإعدادات</h3>
+                            <p class="text-xs text-slate-500">المشاعر vs الحقائق</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-600 leading-relaxed">نظرية القطر: مين اللي سايق حياتك؟ مشاعرك المتقلبة
+                        ولا وعود الله الثابتة؟</p>
+                </div>
+
+                <div onclick="navigateTo('power')"
+                    class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 cursor-pointer hover:shadow-lg hover:border-indigo-200 transition group text-right">
+                    <div
+                        class="w-12 h-12 bg-yellow-100 text-yellow-600 rounded-xl flex items-center justify-center text-2xl mb-3 group-hover:scale-110 transition float-right ml-3">
+                        🔋</div>
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-800">5. الشاحن</h3>
+                        <p class="text-xs text-slate-500">الصلاة والكلمة</p>
+                    </div>
+                    <div class="clear-both"></div>
+                    <p class="text-sm text-slate-600 leading-relaxed mt-2">إزاي تشحن "روحك" بجد؟ طرق عملية لدراسة الكلمة
+                        والصلاة العمقة.</p>
+                </div>
+
+                <div onclick="navigateTo('surrender')"
+                    class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 cursor-pointer hover:shadow-lg hover:border-indigo-200 transition group text-right">
+                    <div
+                        class="w-12 h-12 bg-red-100 text-red-600 rounded-xl flex items-center justify-center text-2xl mb-3 group-hover:scale-110 transition float-right ml-3">
+                        ⚓</div>
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-800">6. القيادة</h3>
+                        <p class="text-xs text-slate-500">الطيار الآلي</p>
+                    </div>
+                    <div class="clear-both"></div>
+                    <p class="text-sm text-slate-600 leading-relaxed mt-2">فن ترك الدريكسيون. إزاي تسلم القيادة للروح
+                        القدس وسط العواصف؟</p>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- 2. DIAGNOSTICS VIEW (Deepened) -->
+    <template id="view-diagnostics">
+        <div class="fade-in max-w-4xl mx-auto space-y-8">
+            <div class="bg-orange-50 border-r-4 border-orange-500 p-6 rounded-lg shadow-sm">
+                <h2 class="text-2xl font-bold text-orange-900 mb-3">المحطة الأولى: تحليل الأعطال (System Diagnostics)
+                </h2>
+                <p class="text-orange-800 leading-relaxed text-lg">
+                    ليه بنحس إننا في "Loop" (دايرة مقفولة) من الحزن أو الفراغ حتى لو بنروح الكنيسة؟<br>
+                    المشكلة مش إن السيستم واقع، المشكلة إننا مركبين <span class="font-bold">"تطبيقات مزيفة" (Fake
+                        Apps)</span> فاكرين إنها هتدينا السعادة.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 items-start">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                    <h3 class="font-bold text-lg mb-4 text-slate-700 flex items-center gap-2 border-b pb-2">
+                        <span>🔍</span> كشف البدائل (The Fake Fixes)
+                    </h3>
+                    <p class="text-sm text-slate-500 mb-4">علم بصدق على الحاجات اللي بتلجأ لها لما تكون "مضايق" أو
+                        "وحيد":</p>
+                    <div class="space-y-3" id="checklist-container">
+                        <label
+                            class="flex items-center gap-3 p-4 border rounded-xl cursor-pointer hover:bg-slate-50 transition group">
+                            <input type="checkbox"
+                                class="w-6 h-6 text-indigo-600 rounded focus:ring-indigo-500 border-gray-300"
+                                onchange="updateDiagnosticsChart()">
+                            <div>
+                                <span class="group-hover:text-indigo-700 font-bold transition block">علاقات عاطفية /
+                                    اعتمادية</span>
+                                <span class="text-xs text-slate-500">بحثاً عن حب غير مشروط أو قبول.</span>
+                            </div>
+                        </label>
+                        <label
+                            class="flex items-center gap-3 p-4 border rounded-xl cursor-pointer hover:bg-slate-50 transition group">
+                            <input type="checkbox"
+                                class="w-6 h-6 text-indigo-600 rounded focus:ring-indigo-500 border-gray-300"
+                                onchange="updateDiagnosticsChart()">
+                            <div>
+                                <span class="group-hover:text-indigo-700 font-bold transition block">الإنجاز والنجاح
+                                    (Career/Study)</span>
+                                <span class="text-xs text-slate-500">بحثاً عن القيمة الذاتية (Self-Worth).</span>
+                            </div>
+                        </label>
+                        <label
+                            class="flex items-center gap-3 p-4 border rounded-xl cursor-pointer hover:bg-slate-50 transition group">
+                            <input type="checkbox"
+                                class="w-6 h-6 text-indigo-600 rounded focus:ring-indigo-500 border-gray-300"
+                                onchange="updateDiagnosticsChart()">
+                            <div>
+                                <span class="group-hover:text-indigo-700 font-bold transition block">الخدمة والنشاط
+                                    الديني</span>
+                                <span class="text-xs text-slate-500">محاولة إرضاء الله أو الضمير بالأعمال.</span>
+                            </div>
+                        </label>
+                        <label
+                            class="flex items-center gap-3 p-4 border rounded-xl cursor-pointer hover:bg-slate-50 transition group">
+                            <input type="checkbox"
+                                class="w-6 h-6 text-indigo-600 rounded focus:ring-indigo-500 border-gray-300"
+                                onchange="updateDiagnosticsChart()">
+                            <div>
+                                <span class="group-hover:text-indigo-700 font-bold transition block">الهروب (سوشيال
+                                    ميديا/ألعاب)</span>
+                                <span class="text-xs text-slate-500">تخدير الألم أو الفراغ الداخلي.</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <!-- Chart -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center">
+                        <h3 class="font-bold text-lg mb-2 text-slate-700">مؤشر الصحة الروحية</h3>
+                        <div class="chart-container" style="height: 200px;">
+                            <canvas id="diagnosticsChart"></canvas>
+                        </div>
+                        <div id="diag-feedback"
+                            class="mt-4 text-center text-sm font-medium text-slate-500 bg-slate-50 px-4 py-2 rounded-lg w-full">
+                            ابدأ الفحص...
+                        </div>
+                    </div>
+
+                    <!-- Deep Dive Content -->
+                    <div class="bg-indigo-50 p-5 rounded-2xl border border-indigo-100 text-sm">
+                        <h4 class="font-bold text-indigo-900 mb-2">💡 ليه البدائل دي مبتشبعش؟</h4>
+                        <p class="text-slate-700 leading-relaxed">
+                            لأن ربنا خلق جوانا "فراغ" لا نهائي على مقاسه هو بس. (زي ما قال القديس أوغسطينوس: "خلقتنا لك
+                            يا رب، ولن تستريح قلوبنا إلا فيك").
+                            لما بنحاول نملا الفراغ ده بحاجة محدودة (ناس، فلوس، نجاح)، بنحس بلذة مؤقتة، وبعدين يرجع
+                            الفراغ أكبر. دي "دورة الإدمان" الروحية.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="navigateTo('story')"
+                class="w-full py-4 bg-indigo-600 text-white rounded-xl font-bold shadow-lg hover:bg-indigo-700 transition transform hover:scale-[1.01] text-lg">
+                اكتشف الحل الجذري في "القصة" ⬅️
+            </button>
+        </div>
+    </template>
+
+    <!-- 3. STORY VIEW (Deep Theological Detail) -->
+    <template id="view-story">
+        <div class="fade-in max-w-4xl mx-auto space-y-10">
+            <div class="text-center">
+                <h2 class="text-3xl font-bold text-indigo-900 mb-3">المحطة الثانية: الصورة الكاملة (The Big Picture)
+                </h2>
+                <p class="text-slate-600 max-w-2xl mx-auto text-lg">
+                    عشان تفهم أنت مين، لازم ترجع لأول سطر في الكود. القصة مش بدأت بيك، القصة بدأت بـ "تصميم إلهي".
+                </p>
+            </div>
+
+            <!-- Bridge Visual (Interactive Concept) -->
+            <div class="bg-white p-8 rounded-3xl shadow-md border border-slate-100">
+                <h3 class="font-bold text-xl text-center text-indigo-900 mb-8">معضلة الانفصال (The Gap)</h3>
+
+                <div class="flex justify-between items-center max-w-2xl mx-auto relative h-40">
+                    <!-- Man Side -->
+                    <div class="w-1/4 flex flex-col items-center z-10 text-center">
+                        <div class="text-5xl mb-2">👨‍👩‍👧‍👦</div>
+                        <span class="font-bold text-slate-700">البشر</span>
+                        <div class="text-xs text-slate-500 mt-1">خطية، موت، قلق</div>
+                        <div class="w-full h-2 bg-slate-300 mt-2 rounded"></div>
+                    </div>
+
+                    <!-- The Gap & Interactive Cross -->
+                    <div class="w-1/2 flex justify-center items-end h-full pb-3 relative">
+                        <!-- Abyss -->
+                        <div class="absolute bottom-0 w-full flex justify-between px-2 text-xs font-bold text-red-400">
+                            <span>جدار الخطية</span>
+                            <span>انفصال أبدي</span>
+                        </div>
+                        <div class="text-8xl text-slate-100 absolute bottom-4 select-none">||</div>
+
+                        <!-- The Cross (Hidden/Shown logic can be added, currently static visual) -->
+                        <div class="group cursor-pointer relative z-20"
+                            onclick="showModal('سر الصليب ✝️', 'الصليب مش مجرد رمز، ده كان الحل الوحيد.\n\n1. عدل الله: أجرة الخطية موت (كان لازم حد يموت).\n2. رحمة الله: بيحبنا ومش عايزنا نهلك.\n\nالحل: الله نفسه يتجسد، وياخد هو الموت مكاننا، عشان يدينا احنا حياته.\n(لأنه هكذا أحب الله العالم...) - يوحنا 3: 16', '❤️')">
+                            <div
+                                class="text-7xl text-indigo-600 drop-shadow-2xl transform group-hover:scale-110 transition duration-300">
+                                ✝️</div>
+                            <div
+                                class="absolute -bottom-8 left-1/2 -translate-x-1/2 text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition whitespace-nowrap">
+                                اضغط لتعرف السر</div>
+                        </div>
+                    </div>
+
+                    <!-- God Side -->
+                    <div class="w-1/4 flex flex-col items-center z-10 text-center">
+                        <div class="text-5xl mb-2">☀️</div>
+                        <span class="font-bold text-slate-700">الله</span>
+                        <div class="text-xs text-slate-500 mt-1">قداسة، محبة، حياة</div>
+                        <div class="w-full h-2 bg-slate-300 mt-2 rounded"></div>
+                    </div>
+                </div>
+
+                <div class="mt-8 p-4 bg-red-50 rounded-xl border-r-4 border-red-400 text-sm text-slate-700">
+                    <p class="font-bold text-red-800 mb-1">المحاولات البشرية الفاشلة:</p>
+                    <p>التدين الشكلي، الأعمال الخيرية، الفلسفة.. كلها محاولات عشان "نبني كوبري" من تحت لفوق. لكن الجسر
+                        الوحيد نزل من "فوق لتحت" (التجسد).</p>
+                </div>
+            </div>
+
+            <!-- Case Study: St. Moses -->
+            <div
+                class="bg-gradient-to-l from-slate-800 to-slate-900 text-white rounded-3xl shadow-xl overflow-hidden grid md:grid-cols-3">
+                <div class="md:col-span-1 p-8 flex flex-col justify-center items-center text-center bg-black/20">
+                    <div class="text-7xl mb-4">🏴‍☠️</div>
+                    <h3 class="text-2xl font-bold mb-2">القوي الأنبا موسى</h3>
+                    <span class="bg-yellow-500 text-black px-3 py-1 rounded-full text-xs font-bold">Case Study</span>
+                </div>
+                <div class="md:col-span-2 p-8 flex flex-col justify-center">
+                    <h4 class="font-bold text-xl text-yellow-400 mb-4">من السفاح إلى السائح</h4>
+                    <div class="space-y-4 text-sm md:text-base text-slate-300">
+                        <p>
+                            <strong class="text-white">النسخة القديمة:</strong> عبد للشهوات، قاتل، لا يعرف الرحمة. كان
+                            فاكر إن "القوة" في العنف.
+                        </p>
+                        <p>
+                            <strong class="text-white">اللحظة الفارقة:</strong> لما رفع عينه للسما وقال بصدق: <span
+                                class="italic text-yellow-200">"يا الله الذي خلقني، إن كنت موجوداً، عرفني ذاتك".</span>
+                        </p>
+                        <p>
+                            <strong class="text-white">النتيجة (Update):</strong> الروح القدس غير "السيستم" بتاعه
+                            بالكامل. تحولت طاقته من الشر للحب والوداعة، وبقى أب لآلاف الرهبان.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-center">
+                <button onclick="navigateTo('update')"
+                    class="bg-indigo-600 text-white px-8 py-3 rounded-full shadow-lg hover:bg-indigo-700 transition btn-press">
+                    الخطوة الجاية: تفعيل الحساب
+                </button>
+            </div>
+        </div>
+    </template>
+
+    <!-- 4. UPDATE VIEW (Repentance of Life) -->
+    <template id="view-update">
+        <div class="fade-in max-w-4xl mx-auto text-center space-y-10">
+            <div class="space-y-4">
+                <h2 class="text-3xl font-bold text-indigo-900">المحطة الثالثة: التحديث الجذري (System Format)</h2>
+                <p class="text-slate-600 max-w-2xl mx-auto">
+                    المسيحية مش "تحسين أخلاق" ولا "ترقيع" للقديم. المسيحية هي <span
+                        class="font-bold text-indigo-600">موت وقيامة</span>.
+                    "لَيْسَ أَحَدٌ يَجْعَلُ رُقْعَةً مِنْ قِطْعَةٍ جَدِيدَةٍ عَلَى ثَوْبٍ عَتِيقٍ" (لوقا 5).
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6 text-right">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="text-4xl mb-4 grayscale opacity-50 text-center">👕</div>
+                    <h3 class="font-bold text-lg text-slate-800 mb-2">نظام الترقيع (Patching)</h3>
+                    <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
+                        <li>أحاول أبطل خطية بقدرتي.</li>
+                        <li>أصوم وأصلي عشان "أرضي ضميري".</li>
+                        <li>النتيجة: "يصير الخرق أردأ" (بقع تاني وأيأس).</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border-2 border-indigo-100 relative overflow-hidden">
+                    <div
+                        class="absolute top-0 left-0 bg-indigo-500 text-white text-xs px-3 py-1 rounded-br-lg font-bold">
+                        الحل</div>
+                    <div class="text-4xl mb-4 text-center">✨</div>
+                    <h3 class="font-bold text-lg text-indigo-900 mb-2">الخليقة الجديدة (New Creation)</h3>
+                    <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
+                        <li>أعترف إني عاجز (Format).</li>
+                        <li>أقبل حياة المسيح فيا (Install).</li>
+                        <li>النتيجة: "الأشياء العتيقة قد مضت، هوذا الكل قد صار جديداً".</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Assurance of Salvation (From Follow-01.pdf) -->
+            <div class="bg-green-50 p-6 rounded-2xl border border-green-200 text-right">
+                <h4 class="font-bold text-green-900 mb-2 flex items-center gap-2">
+                    <span>📜</span> شهادة الضمان (Assurance)
+                </h4>
+                <p class="text-slate-700 text-sm mb-4">
+                    مشاعرك هتقولك: "أنت لسه وحش، ربنا سابك".<br>
+                    لكن الوثيقة المكتوبة بتقول: <span class="font-bold font-serif">"هذِهِ هِيَ الشَّهَادَةُ: أَنَّ اللهَ
+                        أَعْطَانَا حَيَاةً أَبَدِيَّةً، وَهذِهِ الْحَيَاةُ هِيَ فِي ابْنِهِ." (1 يو 5: 11)</span>.
+                </p>
+            </div>
+
+            <div class="bg-slate-800 p-8 rounded-3xl text-white">
+                <h3 class="font-bold text-xl mb-6">هل أنت جاهز لتفعيل الحساب؟</h3>
+                <div class="flex flex-col md:flex-row gap-4 justify-center">
+                    <button
+                        onclick="showModal('صلاة البداية الجديدة 🙏', 'يا رب يسوع، أنا محتاج لك.\nأنا بعترف إني حاولت أدير حياتي بنفسي وفشلت وأخطأت.\nأنا بفتح لك باب قلبي النهاردة.\nادخل واملك على عرش حياتي.\nاجعلني الشخص اللي انت خلقتني عشان أكونه.\nأنا بقبل عطية الغفران والحياة الأبدية.\nآمين.', '👑')"
+                        class="bg-green-500 hover:bg-green-600 text-white px-8 py-4 rounded-xl font-bold transition shadow-lg btn-press flex items-center justify-center gap-2">
+                        <span>أصلي صلاة القبول (Accept)</span>
+                    </button>
+                    <button
+                        onclick="showModal('تأجيل القرار ⚠️', 'تذكر: المسيح واقف على الباب ويقرع (رؤيا 3: 20).\nالفرصة متاحة الآن، لكن التأجيل هو خدعة العدو الأولى لسرقة الوقت والحياة.', '⏳')"
+                        class="bg-slate-700 hover:bg-slate-600 text-slate-200 px-8 py-4 rounded-xl transition btn-press">
+                        لسه متردد (Later)
+                    </button>
+                </div>
+            </div>
+
+            <button onclick="navigateTo('settings')" class="text-indigo-600 font-bold hover:underline">الخطوة التالية:
+                اضبط الإعدادات ⬅️</button>
+        </div>
+    </template>
+
+    <!-- 5. SETTINGS VIEW (The Train + Spiritual Breathing) -->
+    <template id="view-settings">
+        <div class="fade-in max-w-4xl mx-auto space-y-8">
+            <div class="text-center">
+                <h2 class="text-3xl font-bold text-indigo-900">المحطة الرابعة: إعدادات التشغيل (Settings)</h2>
+                <p class="text-slate-600 mt-2">
+                    عشان السيستم ميهنجش، لازم تمشي بالترتيب الصح، وتعمل "صيانة" دورية.
+                </p>
+            </div>
+
+            <!-- The Train Concept -->
+            <div class="bg-white p-6 rounded-2xl shadow-lg border border-slate-200">
+                <h3 class="font-bold text-lg text-slate-800 mb-4 text-right">1. نظرية القطر (ترتيب الأولويات)</h3>
+                <div class="relative w-full h-48 bg-sky-50 rounded-xl overflow-hidden mb-6 border border-sky-100">
+                    <canvas id="trainCanvas" class="w-full h-full"></canvas>
+                    <div id="train-status"
+                        class="absolute top-2 right-2 bg-white/90 px-3 py-1 rounded-lg text-xs font-bold text-slate-700 shadow-sm backdrop-blur-sm">
+                        الحالة: واقف
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="driveTrain('feeling')"
+                        class="p-4 rounded-xl border-2 border-red-100 bg-red-50 hover:bg-red-100 transition text-red-700 btn-press group text-right">
+                        <div class="text-3xl mb-1 group-hover:scale-110 transition">😡😭</div>
+                        <div class="font-bold">السواقة بالمشاعر</div>
+                        <div class="text-xs mt-1 opacity-80">القطر هيقف! المشاعر متقلبة وملهاش موتور.</div>
+                    </button>
+                    <button onclick="driveTrain('fact')"
+                        class="p-4 rounded-xl border-2 border-green-100 bg-green-50 hover:bg-green-100 transition text-green-700 btn-press group text-right">
+                        <div class="text-3xl mb-1 group-hover:scale-110 transition">📖✝️</div>
+                        <div class="font-bold">السواقة بالحق</div>
+                        <div class="text-xs mt-1 opacity-80">صدق وعود الله (الحق)، وهتلاقي المشاعر جت وراك.</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Spiritual Breathing (New Detail from Follow-2.pdf) -->
+            <div class="bg-gradient-to-br from-teal-50 to-emerald-50 p-6 rounded-2xl border border-teal-100">
+                <h3 class="font-bold text-teal-900 mb-4 text-right text-lg">2. التنفس الروحي (الصيانة اليومية)</h3>
+                <p class="text-slate-600 text-sm text-right mb-6">
+                    زي ما الجسم محتاج نفس عشان يعيش، الروح محتاجة تنفس عشان متتخنقش بالخطية.
+                </p>
+                <div class="flex flex-col md:flex-row gap-6 items-center justify-center">
+                    <div class="text-center w-full md:w-1/2 bg-white p-4 rounded-xl shadow-sm">
+                        <div class="text-4xl mb-2">😮‍💨</div>
+                        <h4 class="font-bold text-slate-800">الزفير (Exhale)</h4>
+                        <p class="text-xs text-slate-500 mt-1">الاعتراف بالخطية فوراً.</p>
+                        <p class="text-xs text-teal-600 mt-2 font-medium">"إِنِ اعْتَرَفْنَا بِخَطَايَانَا فَهُوَ
+                            أَمِينٌ وَعَادِلٌ..." (1 يو 1: 9)</p>
+                    </div>
+                    <div class="text-2xl text-teal-300 font-bold">⟷</div>
+                    <div class="text-center w-full md:w-1/2 bg-white p-4 rounded-xl shadow-sm">
+                        <div class="text-4xl mb-2">😤</div>
+                        <h4 class="font-bold text-slate-800">الشهيق (Inhale)</h4>
+                        <p class="text-xs text-slate-500 mt-1">قبول الغفران والامتلاء بالروح.</p>
+                        <p class="text-xs text-teal-600 mt-2 font-medium">الثقة إن ربنا طهرك، واستقبال قوة جديدة.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <button onclick="navigateTo('power')"
+                    class="bg-indigo-600 text-white px-8 py-3 rounded-full shadow hover:bg-indigo-700 btn-press">اشحن
+                    طاقتك 🔋</button>
+            </div>
+        </div>
+    </template>
+
+    <!-- 6. POWER VIEW (Bible Hand & Quiet Time) -->
+    <template id="view-power">
+        <div class="fade-in max-w-4xl mx-auto space-y-8">
+            <div class="text-center">
+                <h2 class="text-3xl font-bold text-indigo-900">المحطة الخامسة: الشاحن الأصلي (Source of Power)</h2>
+                <p class="text-slate-600 mt-2">
+                    موبايلك لو 1% بتجري تدور على شاحن. روحك بتشحن إزاي؟
+                </p>
+            </div>
+
+            <!-- Hand Illustration (Bible Study) - Interactive Deep Dive -->
+            <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+                <h3 class="font-bold text-center text-indigo-900 mb-6 text-xl">كيف تمسك بكلمة الله؟ (توضيح كف اليد) 🖐️
+                </h3>
+                <p class="text-center text-slate-500 text-sm mb-6">لو مسكت الكتاب بصباع واحد (السمع مثلاً) سهل يتشد منك.
+                    لكن لو مسكته بالخمسة، محدش يقدر ياخده.</p>
+
+                <div class="flex flex-wrap justify-center gap-4">
+                    <!-- Little Finger -->
+                    <div class="finger-btn bg-indigo-50 text-slate-700 px-4 py-4 rounded-2xl border-b-4 border-indigo-200 cursor-pointer text-center w-28 hover:bg-indigo-600 hover:text-white hover:border-indigo-800 transition group"
+                        onclick="showModal('1. الخنصر: السمع (Hearing)', 'رومية 10: 17 - «إِذًا الإِيمَانُ بِالْخَبَرِ، وَالْخَبَرُ بِكَلِمَةِ اللهِ».\n\nازاي تطبقها؟\n- اسمع عظات وتفسير للكتاب المقدس وأنت في المواصلات.\n- اسمع الإنجيل المسموع.', '👂')">
+                        <div class="text-3xl mb-2 group-hover:scale-110 transition">👂</div>
+                        <div class="text-sm font-bold">1. اسمع</div>
+                    </div>
+                    <!-- Ring Finger -->
+                    <div class="finger-btn bg-indigo-50 text-slate-700 px-4 py-4 rounded-2xl border-b-4 border-indigo-200 cursor-pointer text-center w-28 hover:bg-indigo-600 hover:text-white hover:border-indigo-800 transition group"
+                        onclick="showModal('2. البنصر: القراءة (Reading)', 'رؤيا 1: 3 - «طُوبَى لِلَّذِي يَقْرَأُ».\n\nازاي تطبقها؟\n- التزم بجدول قراءة يومي (حتى لو إصحاح واحد).\n- القراءة بتديك نظرة شاملة (Panorama) للأحداث.', '📖')">
+                        <div class="text-3xl mb-2 group-hover:scale-110 transition">📖</div>
+                        <div class="text-sm font-bold">2. اقرأ</div>
+                    </div>
+                    <!-- Middle Finger -->
+                    <div class="finger-btn bg-indigo-50 text-slate-700 px-4 py-4 rounded-2xl border-b-4 border-indigo-200 cursor-pointer text-center w-28 hover:bg-indigo-600 hover:text-white hover:border-indigo-800 transition group"
+                        onclick="showModal('3. الوسطى: الدراسة (Studying)', 'أعمال 17: 11 - «كَانُوا يَفْحَصُونَ الْكُتُبَ كُلَّ يَوْمٍ».\n\nازاي تطبقها؟\n- الدراسة يعني ورقة وقلم.\n- اسأل: مين الكاتب؟ بيكلم مين؟ ليه؟\n- استخدم كتب تفسير وقواميس.', '🧐')">
+                        <div class="text-3xl mb-2 group-hover:scale-110 transition">🧐</div>
+                        <div class="text-sm font-bold">3. ادرس</div>
+                    </div>
+                    <!-- Index Finger -->
+                    <div class="finger-btn bg-indigo-50 text-slate-700 px-4 py-4 rounded-2xl border-b-4 border-indigo-200 cursor-pointer text-center w-28 hover:bg-indigo-600 hover:text-white hover:border-indigo-800 transition group"
+                        onclick="showModal('4. السبابة: الحفظ (Memorizing)', 'مزمور 119: 11 - «خَبَّأْتُ كَلاَمَكَ فِي قَلْبِي لِكَيْلاَ أُخْطِئَ إِلَيْكَ».\n\nازاي تطبقها؟\n- اكتب آية الأسبوع على خلفية موبايلك.\n- الحفظ هو السلاح اللي الروح القدس بيستخدمه وقت التجربة.', '🧠')">
+                        <div class="text-3xl mb-2 group-hover:scale-110 transition">🧠</div>
+                        <div class="text-sm font-bold">4. احفظ</div>
+                    </div>
+                    <!-- Thumb -->
+                    <div class="finger-btn bg-indigo-50 text-slate-700 px-4 py-4 rounded-2xl border-b-4 border-indigo-200 cursor-pointer text-center w-28 hover:bg-indigo-600 hover:text-white hover:border-indigo-800 transition group"
+                        onclick="showModal('5. الإبهام: التأمل (Meditation)', 'مزمور 1: 2 - «فِي نَامُوسِهِ يَلْهَجُ نَهَارًا وَلَيْلاً».\n\nازاي تطبقها؟\n- التأمل هو «هضم» الكلمة.\n- حط نفسك مكان الشخصية في القصة.\n- اسأل ربنا: عايز تقول لي إيه النهاردة؟', '🤔')">
+                        <div class="text-3xl mb-2 group-hover:scale-110 transition">🤔</div>
+                        <div class="text-sm font-bold">5. تأمل</div>
+                    </div>
+                </div>
+
+                <div class="mt-6 p-4 bg-slate-50 rounded-xl text-center border border-slate-200">
+                    <p class="font-bold text-indigo-900">✊ راحة اليد: التطبيق (Application)</p>
+                    <p class="text-xs text-slate-500 mt-1">بدون التطبيق، الأصابع الخمسة مش هتمسك حاجة. "كُونُوا
+                        عَامِلِينَ بِالْكَلِمَةِ، لاَ سَامِعِينَ فَقَطْ" (يعقوب 1: 22).</p>
+                </div>
+            </div>
+
+            <!-- Battery & ACTS Section -->
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Battery Visual -->
+                <div
+                    class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col items-center justify-center">
+                    <div class="relative w-24 h-48 border-4 border-slate-300 rounded-2xl p-1 mb-2 shadow-inner">
+                        <div
+                            class="absolute -top-3 left-1/2 transform -translate-x-1/2 w-8 h-2 bg-slate-300 rounded-t-sm">
+                        </div>
+                        <div class="w-full h-full bg-slate-50 rounded-xl flex items-end overflow-hidden relative">
+                            <div id="battery-level"
+                                class="w-full bg-green-500 transition-all duration-1000 ease-out shadow-[0_0_15px_rgba(34,197,94,0.5)]"
+                                style="height: 10%;"></div>
+                            <div class="absolute inset-0 flex items-center justify-center font-bold text-xl text-slate-700 z-10 mix-blend-multiply"
+                                id="battery-text">10%</div>
+                        </div>
+                    </div>
+                    <span class="text-sm font-medium text-slate-500 mt-2">مؤشر الامتلاء</span>
+                </div>
+
+                <!-- ACTS Controls (Interactive Prayer Guide) -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+                    <h3 class="font-bold text-indigo-900 mb-4 border-b pb-2 flex justify-between items-center">
+                        <span>خطة الصلاة (ACTS)</span>
+                        <span class="text-xs font-normal text-slate-400 bg-slate-100 px-2 py-1 rounded">اضغط
+                            للشحن</span>
+                    </h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button
+                            onclick="chargeBattery(15); showModal('Adoration (التسبيح) ✨', 'ابدأ صلاتك بتركيز على عظمة ربنا مش مشاكلك.\nقوله: أنت عظيم، أنت قدوس، أنت المحبة.\nده بيظبط «تردد» قلبك.', '✨')"
+                            class="p-3 bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition text-right border border-purple-100 btn-press">
+                            <b>A</b>doration (تسبيح)
+                        </button>
+                        <button
+                            onclick="chargeBattery(20); showModal('Confession (الاعتراف) 🧹', 'فضي الكاش أول بأول.\nقوله: أنا غلطت في كذا وكذا.. سامحني.\nالاعتراف بيشيل الحاجز اللي بينك وبين الشاحن.', '🧹')"
+                            class="p-3 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition text-right border border-blue-100 btn-press">
+                            <b>C</b>onfession (اعتراف)
+                        </button>
+                        <button
+                            onclick="chargeBattery(15); showModal('Thanksgiving (الشكر) 🙏', 'اشكر ربنا على حاجات محددة (صحة، عيلة، ستر).\nالشكر بيفتح عينك على نعمة ربنا اللي مغرقاك.', '🙏')"
+                            class="p-3 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition text-right border border-green-100 btn-press">
+                            <b>T</b>hanksgiving (شكر)
+                        </button>
+                        <button
+                            onclick="chargeBattery(20); showModal('Supplication (الطلبات) 🤲', 'دلوقتي اطلب احتياجاتك واحتياجات غيرك.\nصلِ من أجل صحابك، كنيستك، وبلدك.\nهو بيحب يسمع صوتك.', '🤲')"
+                            class="p-3 bg-orange-50 text-orange-700 rounded-lg hover:bg-orange-100 transition text-right border border-orange-100 btn-press">
+                            <b>S</b>upplication (طلب)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-center">
+                <button onclick="navigateTo('surrender')"
+                    class="text-slate-500 hover:text-indigo-600 font-medium">التالي: القيادة (المستوى المتقدم)
+                    ⚓</button>
+            </div>
+        </div>
+    </template>
+
+    <!-- 7. SURRENDER VIEW (Deepened Concept) -->
+    <template id="view-surrender">
+        <div class="fade-in max-w-3xl mx-auto space-y-8 text-center">
+            <h2 class="text-3xl font-bold text-indigo-900">المحطة السادسة: تسليم القيادة (Total Surrender)</h2>
+            <p class="text-slate-600 max-w-xl mx-auto text-lg">
+                في (أعمال الرسل 27: 15)، لما العاصفة اشتدت وخبرة البحارة فشلت، الكتاب بيقول: <br>
+                <span class="font-bold text-indigo-700 text-xl block mt-2">"سَلَّمْنَا فَصِرْنَا نُحْمَلُ"</span>.
+            </p>
+
+            <div
+                class="bg-gradient-to-b from-blue-900 to-blue-700 p-8 rounded-3xl shadow-xl text-white relative overflow-hidden group border border-blue-800">
+                <!-- Background Effect -->
+                <div
+                    class="absolute inset-0 opacity-10 text-9xl transform -translate-x-10 translate-y-10 rotate-12 pointer-events-none">
+                    ⚓</div>
+                <div
+                    class="absolute w-full h-full top-0 left-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10">
+                </div>
+
+                <h3 class="text-2xl font-bold mb-8 relative z-10">الصراع الداخلي: مين القبطان؟</h3>
+
+                <div class="flex justify-center gap-8 mb-10 relative z-10">
+                    <div class="flex flex-col items-center gap-2 opacity-60 transform scale-90">
+                        <div
+                            class="w-20 h-20 rounded-full bg-white/10 flex items-center justify-center text-4xl border-2 border-white/30 grayscale">
+                            🧠</div>
+                        <span class="text-sm font-light">الذات (Ego)</span>
+                        <span class="text-xs text-blue-200">محدود، قلق، بيحسبها</span>
+                    </div>
+
+                    <div class="text-3xl self-center font-black italic opacity-50">VS</div>
+
+                    <div class="flex flex-col items-center gap-2 transform scale-110">
+                        <div
+                            class="w-24 h-24 rounded-full bg-white text-blue-900 flex items-center justify-center text-5xl shadow-[0_0_30px_rgba(255,255,255,0.4)] border-4 border-white animate-pulse">
+                            🕊️</div>
+                        <span class="text-lg font-bold text-white">الروح القدس</span>
+                        <span class="text-xs text-blue-200 font-bold">كلي القدرة، سلام، يقود</span>
+                    </div>
+                </div>
+
+                <div
+                    class="bg-white/10 p-4 rounded-xl backdrop-blur-sm text-sm text-blue-100 mb-6 text-right leading-relaxed relative z-10">
+                    <p><strong>الامتلاء بالروح القدس</strong> مش معناه إنك تاخد "طاقة زيادة" تعيش بيها بمزاجك.<br>
+                        الامتلاء معناه إن الروح القدس هو اللي ياخد "السيطرة الكاملة" على عقلك، مشاعرك، وقراراتك.</p>
+                </div>
+
+                <button
+                    onclick="showModal('تم التسليم 🕊️', 'مبروك! أنت دلوقتي في وضع الأمان.\n\nالتسليم مش ضعف، التسليم هو قمة القوة لأنك بتتحرك بقوة الله مش قوتك.\n«تكفيك نعمتي، لأن قوتي في الضعف تكمل».\n\nمهمتك دلوقتي: شارك النعمة دي مع غيرك (Share).', '⚓')"
+                    class="bg-white text-blue-900 px-10 py-4 rounded-full font-bold shadow hover:bg-blue-50 transition transform hover:scale-105 btn-press relative z-10 w-full md:w-auto">
+                    ارفع ايدك عن الدريكسيون (Surrender) ✋
+                </button>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4 text-right">
+                <div class="bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                    <h4 class="font-bold text-slate-800 mb-1">📢 المحطة الأخيرة: Share</h4>
+                    <p class="text-xs text-slate-500">الفرح الحقيقي مايكملش غير لما تشاركه. احكي قصتك للناس، مش لازم
+                        تكون واعظ، كفاية تكون "شاهد".</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                    <h4 class="font-bold text-slate-800 mb-1">🛡️ وعد الأمان</h4>
+                    <p class="text-xs text-slate-500">"خرافي تسمع صوتي.. وأنا أعطيها حياة أبدية، ولن تهلك إلى الأبد، ولا
+                        يخطفها أحد من يدي." (يوحنا 10)</p>
+                </div>
+            </div>
+
+            <button onclick="navigateTo('home')" class="mt-8 text-indigo-600 font-bold hover:underline py-4">العودة
+                للرئيسية 🏠</button>
+        </div>
+    </template>
+
+    <script>
+        const appState = {
+            currentView: 'home',
+            batteryLevel: 10,
+            diagnosticsData: [80, 20],
+            trainMoving: false
+        };
+
+        // --- Custom Modal Logic ---
+        function showModal(title, message, icon) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+            document.getElementById('modal-icon').innerText = icon;
+
+            const modal = document.getElementById('custom-modal');
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function closeModalOutside(event) {
+            if (event.target.id === 'custom-modal') {
+                closeModal();
+            }
+        }
+
+        function navigateTo(viewId) {
+            appState.currentView = viewId;
+            const contentContainer = document.getElementById('app-content');
+            contentContainer.innerHTML = '';
+
+            const template = document.getElementById(`view-${viewId}`);
+            if (template) {
+                const clone = template.content.cloneNode(true);
+                contentContainer.appendChild(clone);
+            }
+
+            if (viewId === 'diagnostics') setTimeout(initDiagnosticsChart, 100);
+            if (viewId === 'power') updateBatteryUI();
+            if (viewId === 'settings') setTimeout(initTrainCanvas, 100);
+
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (!mobileMenu.classList.contains('hidden')) {
+                mobileMenu.classList.add('hidden');
+            }
+            window.scrollTo(0, 0);
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        let diagChartInstance = null;
+        function initDiagnosticsChart() {
+            const ctx = document.getElementById('diagnosticsChart');
+            if (!ctx) return;
+
+            diagChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['شبع حقيقي (المصدر)', 'شبع مؤقت (بدائل)'],
+                    datasets: [{
+                        data: [100, 0],
+                        backgroundColor: ['#4f46e5', '#cbd5e1'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { font: { family: 'Tajawal' } } } }
+                }
+            });
+            updateDiagnosticsChart();
+        }
+
+        function updateDiagnosticsChart() {
+            if (!diagChartInstance) return;
+            const checkboxes = document.querySelectorAll('#checklist-container input[type="checkbox"]');
+            let fakeCount = 0;
+            checkboxes.forEach(cb => { if (cb.checked) fakeCount++; });
+            const satisfaction = Math.max(5, 100 - (fakeCount * 25)); // Never 0 for visual
+            const fake = 100 - satisfaction;
+
+            diagChartInstance.data.datasets[0].data = [satisfaction, fake];
+            diagChartInstance.data.datasets[0].backgroundColor = [
+                satisfaction > 50 ? '#4f46e5' : '#ef4444',
+                '#e2e8f0'
+            ];
+            diagChartInstance.update();
+
+            // Add Feedback detail
+            const feedbackEl = document.getElementById('diag-feedback');
+            if (feedbackEl) {
+                if (satisfaction >= 100) {
+                    feedbackEl.innerHTML = "حالتك ممتازة! معتمد على المصدر الحقيقي.";
+                    feedbackEl.className = "mt-4 text-center text-sm font-bold text-green-700 bg-green-50 px-4 py-2 rounded-lg w-full border border-green-200";
+                } else if (satisfaction > 50) {
+                    feedbackEl.innerHTML = "انتبه! فيه 'فيروسات' بدأت تضرب السيستم.";
+                    feedbackEl.className = "mt-4 text-center text-sm font-bold text-yellow-700 bg-yellow-50 px-4 py-2 rounded-lg w-full border border-yellow-200";
+                } else {
+                    feedbackEl.innerHTML = "محتاج Format ضروري! البدائل استهلكت طاقتك.";
+                    feedbackEl.className = "mt-4 text-center text-sm font-bold text-red-700 bg-red-50 px-4 py-2 rounded-lg w-full border border-red-200";
+                }
+            }
+        }
+
+        function chargeBattery(amount) {
+            appState.batteryLevel = Math.min(100, appState.batteryLevel + amount);
+            updateBatteryUI();
+        }
+
+        function updateBatteryUI() {
+            const levelEl = document.getElementById('battery-level');
+            const textEl = document.getElementById('battery-text');
+            if (levelEl && textEl) {
+                levelEl.style.height = `${appState.batteryLevel}%`;
+                textEl.innerText = `${appState.batteryLevel}%`;
+                if (appState.batteryLevel < 30) levelEl.className = "w-full bg-red-500 transition-all duration-500 shadow-[0_0_15px_rgba(239,68,68,0.5)]";
+                else if (appState.batteryLevel < 70) levelEl.className = "w-full bg-yellow-400 transition-all duration-500 shadow-[0_0_15px_rgba(250,204,21,0.5)]";
+                else levelEl.className = "w-full bg-green-500 transition-all duration-500 shadow-[0_0_15px_rgba(34,197,94,0.5)]";
+            }
+        }
+
+        // --- Train Canvas Logic ---
+        let trainX = 10;
+        let trainState = 'stopped';
+
+        function initTrainCanvas() {
+            const canvas = document.getElementById('trainCanvas');
+            if (!canvas) return;
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            drawTrainFrame();
+        }
+
+        function drawTrainFrame() {
+            const canvas = document.getElementById('trainCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Tracks
+            ctx.beginPath();
+            ctx.moveTo(0, 140);
+            ctx.lineTo(canvas.width, 140);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            const y = 80;
+            let x = trainX;
+            if (trainState === 'shaking') x += (Math.random() * 4 - 2);
+
+            // Engine (Fact) - GREEN
+            ctx.fillStyle = '#16a34a';
+            ctx.fillRect(x + 160, y, 60, 40);
+            ctx.fillRect(x + 180, y - 20, 40, 20);
+            ctx.fillStyle = '#14532d';
+            ctx.fillRect(x + 220, y + 10, 10, 30);
+
+            // Middle (Faith) - Blue
+            ctx.fillStyle = '#2563eb';
+            ctx.fillRect(x + 90, y, 60, 40);
+
+            // Caboose (Feeling) - RED
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(x + 20, y, 60, 40);
+
+            // Connectors
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(x + 80, y + 30); ctx.lineTo(x + 90, y + 30);
+            ctx.moveTo(x + 150, y + 30); ctx.lineTo(x + 160, y + 30);
+            ctx.stroke();
+
+            // Wheels
+            ctx.fillStyle = '#333';
+            const wheelY = y + 40;
+            [30, 70, 100, 140, 170, 210].forEach(wx => {
+                ctx.beginPath();
+                ctx.arc(x + wx, wheelY, 10, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Labels
+            ctx.fillStyle = '#000';
+            ctx.font = '12px Tajawal';
+            ctx.textAlign = 'center';
+            ctx.fillText('مشاعر', x + 50, y - 10);
+            ctx.fillText('إيمان', x + 120, y - 10);
+            ctx.fillText('حق', x + 190, y - 10);
+
+            if (trainState === 'moving') {
+                trainX += 2;
+                if (trainX > canvas.width) trainX = -250;
+                requestAnimationFrame(drawTrainFrame);
+            } else if (trainState === 'shaking') {
+                requestAnimationFrame(drawTrainFrame);
+            }
+        }
+
+        function driveTrain(type) {
+            const statusEl = document.getElementById('train-status');
+
+            if (type === 'feeling') {
+                trainState = 'shaking';
+                statusEl.innerText = "الحالة: الموتور مش شغال! (المشاعر مبتشدش)";
+                statusEl.className = "absolute top-2 right-2 bg-red-100 px-3 py-1 rounded text-sm font-bold text-red-700 shadow-sm border border-red-200";
+                setTimeout(() => {
+                    if (trainState === 'shaking') {
+                        trainState = 'stopped';
+                        drawTrainFrame();
+                        statusEl.innerText = "الحالة: واقف";
+                        statusEl.className = "absolute top-2 right-2 bg-white/90 px-3 py-1 rounded text-sm font-bold text-slate-700 shadow-sm backdrop-blur-sm";
+                    }
+                }, 2000);
+                drawTrainFrame();
+
+            } else if (type === 'fact') {
+                trainState = 'moving';
+                statusEl.innerText = "الحالة: ماشي (الحق بيقود)";
+                statusEl.className = "absolute top-2 right-2 bg-green-100 px-3 py-1 rounded text-sm font-bold text-green-700 shadow-sm border border-green-200";
+                drawTrainFrame();
+            }
+        }
+
+        navigateTo('home');
+    </script>
+</body>
+
+</html>
